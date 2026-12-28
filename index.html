@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kolik metrů</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#2B4A3F">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Metry">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self';style-src 'self' 'unsafe-inline';script-src 'self';img-src 'self';connect-src 'self';form-action 'none';base-uri 'none'">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="img/ikona-192.png"><link rel="apple-touch-icon" href="img/ikona-180.png">
+<style>
+:root{--platno:#2B4A3F;--krem:#F5ECD6;--zluta:#F2B84B;--tma:#23231F;color-scheme:dark}
+*{box-sizing:border-box;margin:0;min-width:0}
+html{-webkit-text-size-adjust:100%;background:var(--platno)}
+body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;color:var(--krem);background:var(--platno) url(img/latka.webp) 0 0/256px;font:500 18px/1.4 "Avenir Next Condensed","Roboto Condensed",sans-serif-condensed,"Arial Narrow",system-ui,sans-serif;padding:calc(env(safe-area-inset-top) + 28px) max(24px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 20px) max(24px,env(safe-area-inset-left));-webkit-tap-highlight-color:transparent}
+main{flex:1;display:flex;flex-direction:column;width:100%;max-width:460px;margin-inline:auto}
+[hidden]{display:none!important}
+h1{font-size:42px;line-height:1;font-weight:700;text-wrap:balance;overflow-wrap:break-word}
+h1.dl{font-size:29px;line-height:1.06}
+p{text-wrap:pretty}
+.zn{flex:none;display:block;aspect-ratio:1;background:url(img/znacky.webp) 0 calc(var(--i)*20%)/100% 600%}
+section{flex:1;display:flex;flex-direction:column}
+#uvod,#hleda,#chyba{justify-content:center;gap:18px;padding-block:20px}
+#uvod .zn{width:128px;margin-left:-8px}
+#uvod h1,#hleda h1,#chyba h1{font-size:50px}
+#uvod p,#hleda p,#chyba p{font-size:21px;line-height:1.36}
+button{font:700 24px/1 "Avenir Next Condensed","Roboto Condensed",sans-serif-condensed,"Arial Narrow",system-ui,sans-serif;color:var(--tma);background:var(--zluta);border:0;border-radius:10px;min-height:62px;padding:0 26px;position:relative;cursor:pointer;touch-action:manipulation;transition:transform .14s cubic-bezier(.2,.8,.3,1)}
+button::before{content:"";position:absolute;inset:6px;border:2px dashed rgba(60,38,8,.42);border-radius:6px;pointer-events:none}
+button:active{transform:scale(.975)}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.misto{display:flex;align-items:center;gap:14px}.misto .zn{width:84px;margin:-6px 0 -6px -6px}
+.misto p{font-size:19px;opacity:.86;margin-top:5px}
+.metry{flex:1;display:flex;flex-direction:column;justify-content:center;padding-block:26px}
+.cis{font-size:clamp(108px,41vw,184px);line-height:.86;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap;margin-left:-.03em}.cis small{font-size:.38em;letter-spacing:0;margin-left:.14em}
+.cis.del{font-size:clamp(84px,31vw,140px)}
+#stav{font-size:25px;line-height:1.24;font-weight:600;margin-top:18px}
+#gps{font-size:19px;margin-top:6px;opacity:.86}
+.tu .cis,.tu #stav{color:var(--zluta)}.tu #stav{font-size:38px;line-height:1.05;font-weight:700}
+.hrube .cis{opacity:.5}.hrube #gps{opacity:1;color:var(--zluta)}
+h2{font-size:19px;font-weight:600;opacity:.86}
+#dalsi{list-style:none;padding:0;margin-top:4px}#dalsi li{display:flex;align-items:center;gap:10px;min-height:44px;font-size:20px}#dalsi .zn{width:36px}#dalsi b{font-weight:600;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#dalsi span{font-variant-numeric:tabular-nums;white-space:nowrap}
+.plocha{background:#F1E8D3;color:#26332C;border-radius:11px;padding:20px 22px;margin-top:18px;position:relative}.plocha::before{content:"";position:absolute;inset:6px;border:2px dashed rgba(38,51,44,.34);border-radius:6px;pointer-events:none}.plocha b{display:block;font-size:23px;line-height:1.15;font-weight:700;margin-bottom:4px}.plocha p{font-size:18px!important}
+footer{width:100%;max-width:460px;margin:20px auto 0;font-size:16px;line-height:1.38}footer p{opacity:.8}footer p+p{margin-top:4px}footer a{color:inherit;display:inline-block;padding-block:4px}
+@media (prefers-reduced-motion:reduce){button{transition:none}}
+</style>
+</head>
+<body>
+<main>
+  <section id="uvod">
+    <i class="zn" style="--i:0"></i>
+    <h1>Kolik metrů ti chybí?</h1>
+    <p>Stránka najde nejbližší místo a ukáže, jak daleko od něj stojíš. Tvoje poloha zůstane v telefonu.</p>
+    <button type="button" id="start">Zjistit polohu</button>
+  </section>
+  <section id="hleda" hidden>
+    <h1>Hledám tě</h1>
+    <p id="hledatext">Když se telefon zeptá, povol mu polohu. První měření může chvíli trvat.</p>
+  </section>
+  <section id="chyba" hidden>
+    <h1 id="chnad"></h1>
+    <p id="chtext"></p>
+    <p id="chrada"></p>
+    <button type="button" id="znovu">Zkusit znovu</button>
+  </section>
+  <section id="mereni" hidden>
+    <div class="misto"><i class="zn" id="znacka"></i><div><h1 id="jmeno"></h1><p id="druh"></p></div></div>
+    <div class="metry"><p class="cis" id="cis"></p><p id="stav" role="status"></p><p id="gps"></p></div>
+    <h2>Další místa poblízku</h2>
+    <ul id="dalsi"></ul>
+  </section>
+  <aside class="plocha" id="plocha" hidden><b>Vyzkoušej to i z ikony</b><p id="navod"></p></aside>
+</main>
+<footer>
+  <p id="odkud"></p>
+  <p>Nechoď kvůli měření mimo cesty. Místa v národních parcích a přísných rezervacích tu schválně nejsou.</p>
+  <p><a href="https://www.openstreetmap.org/copyright" rel="noreferrer">Místa © přispěvatelé OpenStreetMap, upraveno</a></p>
+</footer>
+<script src="mista.js"></script>
+<script src="metry.js"></script>
+</body>
+</html>
